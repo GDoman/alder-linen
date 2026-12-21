@@ -1,0 +1,10 @@
+import {cp, copyFile, readFile, writeFile} from 'node:fs/promises';
+const source = process.argv[2] || '../app/dist';
+const dest = new URL('../site/demo/',import.meta.url);
+await cp(source,dest,{recursive:true});
+await copyFile(new URL('./preview-host.js',import.meta.url), new URL('preview-host.js',dest));
+const html=new URL('index.html',dest);
+let data=await readFile(html,'utf8');
+if (!data.includes('name="robots"')) data=data.replace('</head>','<meta name="robots" content="noindex,nofollow"></head>');
+if (!data.includes('/demo/preview-host.js')) data=data.replace('</body>','<script src="/demo/preview-host.js"></script></body>');
+await writeFile(html,data);
